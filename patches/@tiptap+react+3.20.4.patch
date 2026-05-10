@@ -1,0 +1,140 @@
+diff --git a/node_modules/@tiptap/react/dist/index.cjs b/node_modules/@tiptap/react/dist/index.cjs
+index 4ac88d0..e68a692 100644
+--- a/node_modules/@tiptap/react/dist/index.cjs
++++ b/node_modules/@tiptap/react/dist/index.cjs
+@@ -130,13 +130,8 @@ function getInstance() {
+ }
+ var PureEditorContent = class extends import_react.default.Component {
+   constructor(props) {
+-    var _a;
+     super(props);
+     this.editorContentRef = import_react.default.createRef();
+-    this.initialized = false;
+-    this.state = {
+-      hasContentComponentInitialized: Boolean((_a = props.editor) == null ? void 0 : _a.contentComponent)
+-    };
+   }
+   componentDidMount() {
+     this.init();
+@@ -157,23 +152,9 @@ var PureEditorContent = class extends import_react.default.Component {
+         element
+       });
+       editor.contentComponent = getInstance();
+-      if (!this.state.hasContentComponentInitialized) {
+-        this.unsubscribeToContentComponent = editor.contentComponent.subscribe(() => {
+-          this.setState((prevState) => {
+-            if (!prevState.hasContentComponentInitialized) {
+-              return {
+-                hasContentComponentInitialized: true
+-              };
+-            }
+-            return prevState;
+-          });
+-          if (this.unsubscribeToContentComponent) {
+-            this.unsubscribeToContentComponent();
+-          }
+-        });
+-      }
+       editor.createNodeViews();
+-      this.initialized = true;
++      editor.isEditorContentInitialized = true;
++      this.forceUpdate();
+     }
+   }
+   componentWillUnmount() {
+@@ -182,15 +163,12 @@ var PureEditorContent = class extends import_react.default.Component {
+     if (!editor) {
+       return;
+     }
+-    this.initialized = false;
++    editor.isEditorContentInitialized = false;
+     if (!editor.isDestroyed) {
+       editor.view.setProps({
+         nodeViews: {}
+       });
+     }
+-    if (this.unsubscribeToContentComponent) {
+-      this.unsubscribeToContentComponent();
+-    }
+     editor.contentComponent = null;
+     try {
+       if (!((_a = editor.view.dom) == null ? void 0 : _a.parentNode)) {
+@@ -737,7 +715,7 @@ var ReactRenderer = class {
+     if (className) {
+       this.element.classList.add(...className.split(" "));
+     }
+-    if (this.editor.isInitialized) {
++    if (this.editor.isEditorContentInitialized) {
+       (0, import_react_dom2.flushSync)(() => {
+         this.render();
+       });
+diff --git a/node_modules/@tiptap/react/dist/index.js b/node_modules/@tiptap/react/dist/index.js
+index b0abf6a..2ca9948 100644
+--- a/node_modules/@tiptap/react/dist/index.js
++++ b/node_modules/@tiptap/react/dist/index.js
+@@ -68,13 +68,8 @@ function getInstance() {
+ }
+ var PureEditorContent = class extends React.Component {
+   constructor(props) {
+-    var _a;
+     super(props);
+     this.editorContentRef = React.createRef();
+-    this.initialized = false;
+-    this.state = {
+-      hasContentComponentInitialized: Boolean((_a = props.editor) == null ? void 0 : _a.contentComponent)
+-    };
+   }
+   componentDidMount() {
+     this.init();
+@@ -95,23 +90,9 @@ var PureEditorContent = class extends React.Component {
+         element
+       });
+       editor.contentComponent = getInstance();
+-      if (!this.state.hasContentComponentInitialized) {
+-        this.unsubscribeToContentComponent = editor.contentComponent.subscribe(() => {
+-          this.setState((prevState) => {
+-            if (!prevState.hasContentComponentInitialized) {
+-              return {
+-                hasContentComponentInitialized: true
+-              };
+-            }
+-            return prevState;
+-          });
+-          if (this.unsubscribeToContentComponent) {
+-            this.unsubscribeToContentComponent();
+-          }
+-        });
+-      }
+       editor.createNodeViews();
+-      this.initialized = true;
++      editor.isEditorContentInitialized = true;
++      this.forceUpdate();
+     }
+   }
+   componentWillUnmount() {
+@@ -120,15 +101,12 @@ var PureEditorContent = class extends React.Component {
+     if (!editor) {
+       return;
+     }
+-    this.initialized = false;
++    editor.isEditorContentInitialized = false;
+     if (!editor.isDestroyed) {
+       editor.view.setProps({
+         nodeViews: {}
+       });
+     }
+-    if (this.unsubscribeToContentComponent) {
+-      this.unsubscribeToContentComponent();
+-    }
+     editor.contentComponent = null;
+     try {
+       if (!((_a = editor.view.dom) == null ? void 0 : _a.parentNode)) {
+@@ -675,7 +653,7 @@ var ReactRenderer = class {
+     if (className) {
+       this.element.classList.add(...className.split(" "));
+     }
+-    if (this.editor.isInitialized) {
++    if (this.editor.isEditorContentInitialized) {
+       flushSync(() => {
+         this.render();
+       });

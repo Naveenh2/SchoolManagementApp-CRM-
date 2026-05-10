@@ -1,0 +1,617 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Board {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  subjects Subject[]
+}
+
+model School {
+  id                   Int                  @id @default(autoincrement())
+  keyword              String               @unique
+  name                 String
+  logo_data_url        String?
+  is_active            Boolean              @default(true)
+  created_at           DateTime             @default(now())
+  user_counter         Int                  @default(0)
+  custom_domain        String?              @unique
+  deleted_at           DateTime?
+  student_limit        Int                  @default(1)
+  favicon_url          String?
+  school_class_subject SchoolClassSubject[]
+  users                User[]
+}
+
+model Class {
+  id            Int            @id @db.SmallInt
+  name          String         @unique
+  class_subject ClassSubject[]
+}
+
+model Subject {
+  id            Int            @id @default(autoincrement())
+  board_id      Int
+  name          String
+  is_active     Boolean        @default(true)
+  class_subject ClassSubject[]
+  board         Board          @relation(fields: [board_id], references: [id], onDelete: Cascade)
+
+  @@unique([board_id, name])
+  @@index([board_id])
+}
+
+model ClassSubject {
+  id                       Int                     @id @default(autoincrement())
+  class_id                 Int                     @db.SmallInt
+  subject_id               Int
+  books                    Book[]
+  class                    Class                   @relation(fields: [class_id], references: [id], onDelete: Cascade)
+  subject                  Subject                 @relation(fields: [subject_id], references: [id], onDelete: Cascade)
+  school_class_subject     SchoolClassSubject[]
+  student_badges           StudentBadge[]
+  student_class_subject_xp StudentClassSubjectXp[]
+  student_xp_logs          StudentXpLog[]
+  user_class_subject       UserClassSubject[]
+
+  @@unique([class_id, subject_id])
+  @@index([class_id])
+  @@index([subject_id])
+}
+
+model SchoolClassSubject {
+  school_id        Int
+  class_subject_id Int
+  class_subject    ClassSubject @relation(fields: [class_subject_id], references: [id], onDelete: Cascade)
+  school           School       @relation(fields: [school_id], references: [id], onDelete: Cascade)
+
+  @@id([school_id, class_subject_id])
+  @@index([class_subject_id])
+}
+
+model UserClassSubject {
+  user_id          Int
+  class_subject_id Int
+  class_subject    ClassSubject @relation(fields: [class_subject_id], references: [id], onDelete: Cascade)
+  user             User         @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@id([user_id, class_subject_id])
+}
+
+model User {
+  id                         Int                       @id @default(autoincrement())
+  school_id                  Int
+  name                       String
+  login_id                   String
+  email                      String?
+  mobile                     String?                   @db.VarChar(15)
+  role                       Role
+  password_hash              String
+  must_change_password       Boolean                   @default(true)
+  is_active                  Boolean                   @default(true)
+  created_at                 DateTime                  @default(now())
+  totp_secret                String?
+  totp_enabled               Boolean                   @default(false)
+  avatar_id                  String?
+  purchases                  AvatarPurchase[]
+  flashcards                 Flashcard[]
+  page_comments              PageComment[]
+  page_highlights            PageHighlight[]
+  student_badges             StudentBadge[]
+  student_class_subject_xp   StudentClassSubjectXp[]
+  student_daily_activities   StudentDailyActivity[]
+  studentFlashcardStates     StudentFlashcardState[]
+  student_gamification_state StudentGamificationState?
+  student_page_progress      StudentPageProgress[]
+  student_topic_progress     StudentTopicProgress[]
+  student_topic_revisions    StudentTopicRevision[]
+  student_xp_logs            StudentXpLog[]
+  topic_feedbacks            TopicFeedback[]
+  avatar                     Avatar?                   @relation("UserActiveAvatar", fields: [avatar_id], references: [id])
+  school                     School                    @relation(fields: [school_id], references: [id], onDelete: Cascade)
+  chatLimit                  UserChatLimit?
+  user_class_subject         UserClassSubject[]
+  wrongQuestionPools         WrongQuestionPool[]
+  chat_conversations         ChatConversation[]
+  user_preference            UserPreference?
+
+  @@unique([school_id, login_id])
+  @@index([school_id])
+  @@index([login_id])
+}
+
+model UserPreference {
+  id         Int   @id @default(autoincrement())
+  userId     Int   @unique @map("user_id")
+  fontSize   Float @default(16) @map("font_size")
+  lineHeight Float @default(1.5) @map("line_height")
+  user       User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_preferences")
+}
+
+model Book {
+  id               Int          @id @default(autoincrement())
+  class_subject_id Int
+  title            String
+  order_no         Int?
+  thumbnail_url    String?
+  class_subject    ClassSubject @relation(fields: [class_subject_id], references: [id], onDelete: Cascade)
+  chapters         Chapter[]
+
+  @@unique([class_subject_id, title])
+  @@index([class_subject_id])
+}
+
+model Chapter {
+  id           Int     @id @default(autoincrement())
+  book_id      Int
+  title        String
+  order_no     Int?
+  icon_key     String?
+  mindmap_json Json?
+  book         Book    @relation(fields: [book_id], references: [id], onDelete: Cascade)
+  topics       Topic[]
+
+  @@unique([book_id, order_no])
+  @@index([book_id])
+}
+
+model Topic {
+  id                      Int                    @id @default(autoincrement())
+  chapter_id              Int
+  title                   String
+  order_no                Int?
+  summary                 String?
+  curr_version            Int                    @default(1)
+  /// When true, progress treats the quiz as +1 “page” (see topic-display-progress).
+  hasQuiz                 Boolean                @default(false)
+  icon_key                String?
+  flashcards              Flashcard[]
+  page                    Page[]
+  questions               Question[]
+  student_revision_notes  StudentRevisionNote[]
+  student_topic_progress  StudentTopicProgress[]
+  student_topic_revisions StudentTopicRevision[]
+  chapter                 Chapter                @relation(fields: [chapter_id], references: [id], onDelete: Cascade)
+  feedbacks               TopicFeedback[]
+  wrongQuestionPools      WrongQuestionPool[]
+
+  @@unique([chapter_id, order_no])
+  @@index([chapter_id])
+}
+
+model StudentRevisionNote {
+  id           Int    @id @default(autoincrement())
+  student_id   Int
+  topic_id     Int
+  content_json Json
+  content_text String
+  topic        Topic  @relation(fields: [topic_id], references: [id], onDelete: Cascade)
+
+  @@unique([student_id, topic_id])
+  @@index([student_id])
+}
+
+model Page {
+  id                 Int                   @id @default(autoincrement())
+  topic_id           Int
+  page_order         Int?
+  content_json       Json?
+  draft_content_json Json?
+  content_html       String?
+  content_text       String?
+  is_published       Boolean               @default(false)
+  created_at         DateTime              @default(now())
+  updated_at         DateTime              @updatedAt
+  vector_file_id     String?
+  content_hash       String?
+  topic              Topic                 @relation(fields: [topic_id], references: [id], onDelete: Cascade)
+  page_comments      PageComment[]
+  page_highlights    PageHighlight[]
+  page_history       PageHistory[]
+  page_progress      StudentPageProgress[]
+
+  @@unique([topic_id, page_order])
+  @@index([topic_id, page_order])
+  @@index([is_published])
+}
+
+model PageHistory {
+  id             Int      @id @default(autoincrement())
+  page_id        Int
+  version_number Int
+  content_json   Json?
+  content_html   String?
+  content_text   String?
+  created_by     Int
+  created_at     DateTime @default(now())
+  page           Page     @relation(fields: [page_id], references: [id], onDelete: Cascade)
+
+  @@unique([page_id, version_number])
+  @@index([page_id, created_at])
+}
+
+model PageHighlight {
+  id         String   @id @default(cuid())
+  page_id    Int
+  student_id Int
+  from_pos   Int
+  to_pos     Int
+  color      String?
+  created_at DateTime @default(now())
+  page       Page     @relation(fields: [page_id], references: [id], onDelete: Cascade)
+  student    User     @relation(fields: [student_id], references: [id], onDelete: Cascade)
+
+  @@index([page_id, student_id])
+}
+
+model PageComment {
+  id         String   @id @default(cuid())
+  page_id    Int
+  student_id Int
+  from_pos   Int
+  to_pos     Int
+  content    String
+  created_at DateTime @default(now())
+  page       Page     @relation(fields: [page_id], references: [id], onDelete: Cascade)
+  student    User     @relation(fields: [student_id], references: [id], onDelete: Cascade)
+
+  @@index([page_id, student_id])
+}
+
+/// Single source of truth for XP amounts per `activity_type` (loaded by `getCachedXpRules`).
+model XpRule {
+  activity_type        String @id
+  activity_displayname String
+  xp_points            Int
+}
+
+/// Running XP total (login awards + learning payouts). Shop spends decrement this; class leaderboard uses rolled-up `StudentClassSubjectXp`.
+model StudentGamificationState {
+  student_id           Int       @id
+  total_xp             Int       @default(0)
+  current_streak       Int       @default(0) @db.SmallInt
+  longest_streak       Int       @default(0) @db.SmallInt
+  last_active_date     DateTime? @db.Timestamptz(6)
+  pending_missing_days Int       @default(0)
+  recoverable_streak   Int       @default(0)
+  streak_freeze        Int       @default(1) @db.SmallInt
+  user                 User      @relation(fields: [student_id], references: [id], onDelete: Cascade)
+}
+
+/// Derived from SUM(StudentTopicProgress.topic_xp) per class — refreshed by daily rollup job only.
+model StudentClassSubjectXp {
+  student_id       Int
+  class_subject_id Int
+  xp               Int          @default(0)
+  class_subject    ClassSubject @relation(fields: [class_subject_id], references: [id], onDelete: Cascade)
+  student          User         @relation(fields: [student_id], references: [id], onDelete: Cascade)
+
+  @@id([student_id, class_subject_id])
+  @@index([class_subject_id])
+}
+
+/// Append-only audit of XP grants/deductions (running total on StudentGamificationState.total_xp).
+model StudentXpLog {
+  id               Int           @id @default(autoincrement())
+  student_id       Int
+  activity_type    String
+  xp_points        Int
+  reference_id     Int?
+  class_subject_id Int?
+  created_at       DateTime      @default(now())
+  classSubject     ClassSubject? @relation(fields: [class_subject_id], references: [id])
+  student          User          @relation(fields: [student_id], references: [id], onDelete: Cascade)
+
+  @@index([student_id])
+  @@index([student_id, activity_type])
+}
+
+/// Per-calendar-day aggregates for streaks / weekly bonuses.
+model StudentDailyActivity {
+  id                   Int      @id @default(autoincrement())
+  student_id           Int
+  activity_date        DateTime @db.Date
+  topics_done          Int      @default(0)
+  /// Revision sessions completed today (counts toward daily revision XP / marathons).
+  revisions_done       Int      @default(0)
+  /// Quiz sessions submitted today (one count per topic quiz completion, not per question).
+  quizzes_completed    Int      @default(0)
+  xp_earned            Int      @default(0)
+  topic_marathon_count Int      @default(0)
+  student              User     @relation(fields: [student_id], references: [id], onDelete: Cascade)
+
+  @@unique([student_id, activity_date])
+}
+
+model StudentTopicProgress {
+  student_id              Int
+  topic_id                Int
+  class_subject_id        Int
+  /// Quiz score as 0–100 (needs DECIMAL(5,2): 100.00 exceeds DECIMAL(4,2) max 99.99).
+  accuracy                Decimal?  @db.Decimal(5, 2)
+  last_activity_at        DateTime?
+  /// Raw MCQ-session XP last credited for this topic; retakes apply `newSession - this` to topic_xp + StudentGamificationState.total_xp.
+  quiz_session_xp_applied Int       @default(0)
+  /// How many times the student submitted a quiz for this topic (pages/read use `StudentPageProgress` only).
+  quiz_submission_count   Int       @default(0)
+  /// Learning XP for this topic (retakes / improvement). Rolled up daily into StudentClassSubjectXp.
+  topic_xp                Int       @default(0)
+  totalAttempted          Int       @default(0)
+  totalCorrect            Int       @default(0)
+  student                 User      @relation(fields: [student_id], references: [id], onDelete: Cascade)
+  topic                   Topic     @relation(fields: [topic_id], references: [id], onDelete: Cascade)
+
+  @@id([student_id, topic_id])
+  @@index([topic_id])
+  @@index([class_subject_id])
+}
+
+model StudentPageProgress {
+  student_id            Int
+  page_id               Int
+  class_subject_id      Int
+  is_completed          Boolean   @default(false)
+  completed_at          DateTime?
+  /// Per-revision-cycle completion for reader UI; reset when entering topic via revision/backlog links.
+  revision_completed    Boolean   @default(false)
+  revision_completed_at DateTime?
+  page                  Page      @relation(fields: [page_id], references: [id], onDelete: Cascade)
+  student               User      @relation(fields: [student_id], references: [id], onDelete: Cascade)
+
+  @@id([student_id, page_id])
+  @@index([page_id])
+  @@index([class_subject_id])
+}
+
+model StudentTopicRevision {
+  id                       Int      @id @default(autoincrement())
+  student_id               Int
+  topic_id                 Int
+  current_interval_in_days Int
+  last_revision_at         DateTime @db.Date
+  next_revision_at         DateTime @db.Date
+  revision_counter         Int      @default(1)
+  postponed_counter        Int      @default(0)
+  student                  User     @relation(fields: [student_id], references: [id], onDelete: Cascade)
+  topic                    Topic    @relation(fields: [topic_id], references: [id], onDelete: Cascade)
+
+  @@unique([student_id, topic_id])
+  @@index([student_id])
+  @@index([topic_id])
+  @@index([current_interval_in_days])
+}
+
+model WrongQuestionPool {
+  id             Int      @id @default(autoincrement())
+  studentId      Int
+  topicId        Int
+  questionId     String
+  totalAttempted Int      @default(1)
+  totalCorrect   Int      @default(0)
+  accuracy       Float    @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  question       Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  student        User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  topic          Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, questionId])
+  @@index([studentId, topicId])
+  @@index([accuracy])
+}
+
+model Flashcard {
+  id                    Int                     @id @default(autoincrement())
+  topic_id              Int
+  student_id            Int?
+  question              Json
+  answer                Json
+  scope                 FlashcardScope
+  create_at             DateTime                @default(now())
+  updated_at            DateTime                @updatedAt
+  student               User?                   @relation(fields: [student_id], references: [id], onDelete: Cascade)
+  topic                 Topic                   @relation(fields: [topic_id], references: [id], onDelete: Cascade)
+  studentFlashcardState StudentFlashcardState[]
+
+  @@index([topic_id])
+  @@index([student_id])
+}
+
+model StudentFlashcardState {
+  id               Int           @id @default(autoincrement())
+  student_id       Int
+  flashcard_id     Int
+  repetition       Int
+  lapses           Int
+  interval_factor  Int           @default(60)
+  last_quality     ReviewQuality
+  next_review_at   DateTime
+  last_reviewed_at DateTime?
+  created_at       DateTime
+  updated_at       DateTime      @updatedAt
+  flashcard        Flashcard     @relation(fields: [flashcard_id], references: [id], onDelete: Cascade)
+  student          User          @relation(fields: [student_id], references: [id], onDelete: Cascade)
+
+  @@unique([student_id, flashcard_id])
+  @@index([student_id, next_review_at])
+}
+
+model Question {
+  id                 String              @id @default(cuid()) @map("question_id")
+  topic_id           Int
+  type               QuestionType        @map("question_type")
+  content            Json
+  explanation        Json?
+  is_active          Boolean             @default(true)
+  created_at         DateTime            @default(now())
+  updated_at         DateTime            @updatedAt
+  options            Option[]
+  topic              Topic               @relation(fields: [topic_id], references: [id], onDelete: Cascade)
+  wrongQuestionPools WrongQuestionPool[]
+
+  @@index([topic_id])
+  @@index([type])
+}
+
+model Option {
+  id            String   @id @default(cuid()) @map("option_id")
+  question_id   String
+  content       Json
+  isCorrect     Boolean  @default(false) @map("is_correct")
+  display_order Int
+  created_at    DateTime @default(now())
+  question      Question @relation(fields: [question_id], references: [id], onDelete: Cascade)
+
+  @@index([question_id])
+}
+
+model TopicFeedback {
+  id           Int          @id @default(autoincrement())
+  topic_id     Int
+  user_id      Int?
+  curr_version Int          @default(1)
+  reaction     ReactionType
+  comment      String
+  created_at   DateTime     @default(now())
+  topic        Topic        @relation(fields: [topic_id], references: [id], onDelete: Cascade)
+  user         User?        @relation(fields: [user_id], references: [id])
+
+  @@unique([user_id, topic_id, curr_version])
+  @@index([topic_id])
+  @@index([user_id])
+}
+
+model ChatConversation {
+  id        String   @id @default(cuid())
+  userId    Int
+  title     String
+  content   Json?
+  grade     String?
+  subject   String?
+  topic     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("chat_conversations")
+}
+
+model UserChatLimit {
+  id                         Int       @id @default(autoincrement())
+  userId                     Int       @unique
+  daily_free_query_limit     Int       @default(20)
+  first_query_at             DateTime? @db.Timestamptz(6)
+  last_query_at              DateTime? @db.Timestamptz(6)
+  queries_beyond_limit_today Int       @default(0)
+  total_queries_beyond_limit Int       @default(0)
+  total_requests_today       Int       @default(0)
+  total_requests_overall     Int       @default(0)
+  user                       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model StudentBadge {
+  id               Int           @id @default(autoincrement())
+  student_id       Int
+  badge_id         Int
+  earned_at        DateTime      @default(now())
+  class_subject_id Int?
+  badge            Badge         @relation(fields: [badge_id], references: [id])
+  class_subject    ClassSubject? @relation(fields: [class_subject_id], references: [id])
+  student          User          @relation(fields: [student_id], references: [id])
+
+  @@unique([student_id, badge_id, class_subject_id])
+}
+
+model Badge {
+  id             Int            @id @default(autoincrement())
+  name           String         @unique
+  category       BadgeCategory
+  tier           BadgeTier
+  description    String
+  xp_reward      Int
+  student_badges StudentBadge[]
+}
+
+model Avatar {
+  id        String           @id @default(cuid())
+  name      String           @unique
+  imageUrl  String
+  priceXP   Int
+  rarity    AvatarRarity
+  isActive  Boolean          @default(true)
+  createdAt DateTime         @default(now())
+  purchases AvatarPurchase[]
+  users     User[]           @relation("UserActiveAvatar")
+}
+
+model AvatarPurchase {
+  id         String   @id @default(cuid())
+  student_id Int
+  avatar_id  String
+  created_at DateTime @default(now())
+  avatar     Avatar   @relation(fields: [avatar_id], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [student_id], references: [id], onDelete: Cascade)
+
+  @@unique([student_id, avatar_id])
+}
+
+enum Role {
+  student
+  teacher
+  principal
+  admin
+  superadmin
+  /// * Platform-wide content tools; same dashboard as superadmin except school management.
+  content_admin
+}
+
+enum ReviewQuality {
+  again
+  hard
+  good
+  easy
+}
+
+enum FlashcardScope {
+  personal
+  ai
+  global
+}
+
+enum QuestionType {
+  MCQ
+  MSQ
+  TRUE_FALSE
+}
+
+enum ReactionType {
+  LIKE
+  DISLIKE
+}
+
+enum BadgeCategory {
+  TOPIC
+  ACCURACY
+  CONSISTENCY
+}
+
+enum BadgeTier {
+  BRONZE
+  SILVER
+  GOLD
+  DIAMOND
+}
+
+enum AvatarRarity {
+  COMMON
+  RARE
+  EPIC
+  LEGENDARY
+}

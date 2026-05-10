@@ -1,0 +1,719 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Tell Tailwind v4 to use the .dark class (set by next-themes) instead of
+   the OS-level prefers-color-scheme media query for all dark: utilities. */
+@variant dark (&:where(.dark, .dark *));
+
+
+/* ========== Figma Design Tokens ========== */
+:root {
+  /* Greyscale */
+  --grey-0: #FFFFFF;
+  --grey-50: #FAFAFA;
+  --grey-100: #F5F5F5;
+  --grey-200: #EEEEEE;
+  --grey-300: #E0E0E0;
+  --grey-400: #BDBDBD;
+  --grey-500: #9E9E9E;
+  --grey-600: #757575;
+  --grey-700: #616161;
+  --grey-800: #424242;
+  --grey-900: #212121;
+
+  /* Dark theme base */
+  --dark-1: #181A20;
+  --dark-2: #1F222A;
+  --dark-3: #262A35;
+  --dark-4: #35383F;
+
+  /* Background tints (light theme) */
+  --bg-purple: #F9F8FF;
+  --bg-yellow: #FFFCEB;
+  --bg-green: #F1FDF5;
+  --bg-blue: #F6F9FF;
+  --bg-teal: #F2FFFD;
+  --bg-red: #FFF7F8;
+  --bg-orange: #FFF8ED;
+
+  /* Transparent / vibrant colors */
+  --color-purple: #6949FF;
+  --color-yellow: #FFD300;
+  --color-green: #12D18E;
+  --color-blue: #246BFD;
+  --color-teal: #019B83;
+  --color-red: #FF5A5F;
+  --color-orange: #FF9800;
+  --color-cyan: #00BCD4;
+
+  /* Main & status */
+  --primary-hex: #6949FF;
+  /* Darker shade for 3D button bottom edge (light + dark) */
+  --primary-border: color-mix(in srgb, var(--primary-hex) 72%, black);
+  --accent-border: color-mix(in srgb, var(--secondary-hex) 72%, black);
+
+  /* Learn / subject: progress track horizontal inset (connector line) */
+  --keep-learning-track-inset: 4%;
+  --secondary-hex: #FFC107;
+  --success: #12D18E;
+  --info: #6949FF;
+  --warning: #FACC15;
+  --error: #F75555;
+  --disabled: #D8D8D8;
+  --disabled-button: #543ACC;
+
+  /* Others palette */
+  --white: #FFFFFF;
+  --black: #000000;
+  --red: #F44336;
+  --pink: #E91E63;
+  --purple: #9C27B0;
+  --deep-purple: #673AB7;
+  --indigo: #3F51B5;
+  --blue: #2196F3;
+  --light-blue: #03A9F4;
+  --teal: #009688;
+  --green: #4CAF50;
+  --light-green: #8BC34A;
+  --lime: #CDDC39;
+  --yellow: #FFEB3B;
+  --amber: #FFC107;
+  --orange: #FF9800;
+  --deep-orange: #FF5722;
+  --brown: #795548;
+  --blue-grey: #607D8B;
+  --bg-white: #FFFFFF;
+
+  /* Learn — SubjectCard layout (see @theme inline for Tailwind utilities) */
+  --subject-card-image-hover-scale: 1.02;
+  --subject-card-width: 20.3125rem;
+  --subject-card-height: 27.5rem;
+  --subject-card-img-w: 20.0625rem;
+  --subject-card-img-h: 20.8125rem;
+  --subject-card-img-radius: 1.375rem;
+
+  /* Student Dashboard Design System */
+  --student-green: #00BB79;
+  --student-green-light: #A8E6C8;
+  --student-green-soft: #E7F9F2;
+  --student-purple: #7C31F6;
+  --student-purple-light: #B8A3E8;
+  --student-purple-soft: #F6F3FF;
+  --student-purple-badge-bg: #EEF2FF;
+  --student-purple-tooltip: #5b2e8a;
+  --student-grey: #9ca3af;
+  --student-grey-light: #d1d5db;
+}
+
+/* ========== Shadcn Light Theme ========== */
+:root {
+  --radius: 0.625rem;
+
+  /* Backgrounds */
+  --background: var(--bg-white);
+  --foreground: var(--grey-900);
+
+  --card: var(--white);
+  --card-foreground: var(--grey-900);
+
+  --popover: var(--white);
+  --popover-foreground: var(--grey-900);
+
+  /* Primary — Figma #6949FF */
+  --primary: var(--primary-hex);
+  --primary-foreground: var(--grey-0);
+
+  /* Secondary — Figma amber/gold #FFC107 */
+  --secondary: var(--bg-yellow);
+  --secondary-foreground: var(--grey-800);
+
+  --muted: var(--grey-100);
+  --muted-foreground: var(--grey-700);
+
+  /* Accent — warm amber (XP coins) */
+  --accent: var(--secondary-hex);
+  --accent-foreground: var(--grey-900);
+
+  --destructive: var(--error);
+  --destructive-foreground: var(--white);
+
+  --border: var(--grey-200);
+  --input: var(--grey-200);
+  --ring: var(--primary-hex);
+
+  /* Charts */
+  --chart-1: var(--primary-hex);
+  --chart-2: var(--secondary-hex);
+  --chart-3: var(--color-green);
+  --chart-4: var(--color-orange);
+  --chart-5: var(--color-blue);
+
+  /* Sidebar */
+  --sidebar: var(--grey-50);
+  --sidebar-foreground: var(--grey-900);
+  --sidebar-primary: var(--primary-hex);
+  --sidebar-primary-foreground: var(--white);
+  --sidebar-accent: var(--bg-purple);
+  --sidebar-accent-foreground: var(--grey-800);
+  --sidebar-border: var(--grey-200);
+  --sidebar-ring: var(--primary-hex);
+}
+
+/* ========== Shadcn Dark Theme ========== */
+.dark {
+  --background: var(--dark-1);
+  --foreground: var(--white);
+
+  --card: var(--dark-2);
+  --card-foreground: var(--white);
+
+  --popover: var(--dark-2);
+  --popover-foreground: var(--white);
+
+  /* Primary — brighter violet in dark */
+  --primary: var(--color-purple);
+  --primary-foreground: var(--white);
+
+  /* Secondary */
+  --secondary: var(--dark-3);
+  --secondary-foreground: var(--grey-200);
+
+  --muted: var(--dark-3);
+  --muted-foreground: var(--grey-400);
+
+  /* Accent — amber stays warm */
+  --accent: var(--secondary-hex);
+  --accent-foreground: var(--dark-1);
+
+  --destructive: var(--error);
+  --destructive-foreground: var(--white);
+
+  --border: var(--dark-4);
+  --input: var(--dark-4);
+  --ring: var(--color-purple);
+
+  --primary-border: color-mix(in srgb, var(--color-purple) 72%, black);
+  --accent-border: color-mix(in srgb, var(--secondary-hex) 72%, black);
+
+  /* Charts */
+  --chart-1: var(--color-purple);
+  --chart-2: var(--secondary-hex);
+  --chart-3: var(--color-green);
+  --chart-4: var(--color-orange);
+  --chart-5: var(--color-blue);
+
+  /* Sidebar */
+  --sidebar: var(--dark-2);
+  --sidebar-foreground: var(--white);
+  --sidebar-primary: var(--color-purple);
+  --sidebar-primary-foreground: var(--white);
+  --sidebar-accent: var(--dark-3);
+  --sidebar-accent-foreground: var(--grey-200);
+  --sidebar-border: var(--dark-4);
+  --sidebar-ring: var(--color-purple);
+}
+
+
+@theme inline {
+  /* Shadcn semantic colors */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-info: var(--info);
+
+  /* Primary depth / 3D controls */
+  --color-primary-border: var(--primary-border);
+  --color-accent-border: var(--accent-border);
+
+  /* Figma greys — use as bg-grey-50, text-grey-900, etc. */
+  --color-grey-50: var(--grey-50);
+  --color-grey-100: var(--grey-100);
+  --color-grey-200: var(--grey-200);
+  --color-grey-300: var(--grey-300);
+  --color-grey-400: var(--grey-400);
+  --color-grey-500: var(--grey-500);
+  --color-grey-600: var(--grey-600);
+  --color-grey-700: var(--grey-700);
+  --color-grey-800: var(--grey-800);
+  --color-grey-900: var(--grey-900);
+
+  /* Learn — subject card: maps :root tokens to spacing/radius scale */
+  --spacing-subject-card: var(--subject-card-width);
+  --spacing-subject-card-tall: var(--subject-card-height);
+  --spacing-subject-card-img-w: var(--subject-card-img-w);
+  --spacing-subject-card-img-h: var(--subject-card-img-h);
+  --radius-subject-card-img: var(--subject-card-img-radius);
+}
+
+/* flashcard flip animation */
+.perspective-1000 {
+  perspective: 2500px;
+}
+
+.transform-style-preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  -moz-backface-visibility: hidden;
+  -webkit-font-smoothing: subpixel-antialiased;
+}
+
+.gpu-fix {
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  h1 {
+    @apply text-2xl font-bold;
+  }
+
+  h2 {
+    @apply text-xl font-bold;
+  }
+
+  h3 {
+    @apply text-lg font-bold;
+  }
+
+    ::-webkit-scrollbar {
+    @apply w-2 h-2;
+  }
+
+  /* Track */
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  /* Thumb */
+  ::-webkit-scrollbar-thumb {
+    @apply bg-gray-700 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-gray-600;
+  }
+
+  /* Remove up/down arrow buttons */
+  ::-webkit-scrollbar-button {
+    @apply hidden;
+  }
+
+  /* Remove corner box */
+  ::-webkit-scrollbar-corner {
+    @apply bg-transparent;
+  }
+
+  /* Firefox */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--grey-600) transparent;
+  }
+}
+
+/* ========== Student dashboard: trophy level badges (design tokens only) ========== */
+@layer components {
+  .trophy-badge {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-style: solid;
+    border-width: 2px;
+    transition-property: transform, opacity, filter, box-shadow, background-color, color,
+      border-color;
+    transition-duration: 300ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .trophy-badge--circle {
+    border-radius: 9999px;
+  }
+
+  .trophy-badge--hexagon {
+    border-radius: 12px;
+  }
+
+  .trophy-badge--polygon {
+    border-radius: 10px;
+  }
+
+  .trophy-badge[data-state="locked"] {
+    opacity: 0.4;
+    filter: grayscale(1);
+    background-color: var(--muted);
+    color: var(--muted-foreground);
+    border-color: var(--border);
+    box-shadow: none;
+  }
+
+  /* Current level: soft outer glow (tier-specific shadows omitted via :not below) */
+  .trophy-badge[data-state="current"]:not([data-state="locked"]) {
+    transform: scale(1.05);
+    z-index: 10;
+    border-color: transparent;
+    box-shadow: 0 0 20px -2px color-mix(in srgb, currentColor 75%, transparent);
+  }
+
+  .trophy-badge[data-tier="1"]:not([data-state="locked"]) {
+    color: var(--grey-600);
+    background-color: var(--grey-100);
+    border-color: var(--grey-200);
+  }
+
+  .trophy-badge[data-tier="1"]:not([data-state="locked"]):not([data-state="current"]) {
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--grey-900) 8%, transparent);
+  }
+
+  .trophy-badge[data-tier="2"]:not([data-state="locked"]) {
+    color: var(--orange);
+    background-color: var(--bg-yellow);
+    border-color: color-mix(in srgb, var(--amber) 50%, var(--grey-300));
+  }
+
+  .trophy-badge[data-tier="2"]:not([data-state="locked"]):not([data-state="current"]) {
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--grey-900) 8%, transparent);
+  }
+
+  .trophy-badge[data-tier="3"]:not([data-state="locked"]) {
+    color: var(--grey-500);
+    background-color: var(--grey-100);
+    border-color: var(--grey-300);
+  }
+
+  .trophy-badge[data-tier="3"]:not([data-state="locked"]):not([data-state="current"]) {
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--grey-900) 8%, transparent);
+  }
+
+  .trophy-badge[data-tier="4"]:not([data-state="locked"]) {
+    color: var(--grey-800);
+    background-color: var(--bg-yellow);
+    border-color: var(--warning);
+  }
+
+  .trophy-badge[data-tier="4"]:not([data-state="locked"]):not([data-state="current"]) {
+    box-shadow: 0 4px 6px -1px color-mix(in srgb, var(--grey-900) 12%, transparent);
+  }
+
+  .trophy-badge[data-tier="5"]:not([data-state="locked"]) {
+    color: var(--success);
+    background-color: var(--bg-green);
+    border-color: color-mix(in srgb, var(--success) 45%, var(--grey-300));
+  }
+
+  .trophy-badge[data-tier="5"]:not([data-state="locked"]):not([data-state="current"]) {
+    filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--grey-900) 12%, transparent));
+  }
+
+  .trophy-badge[data-tier="6"]:not([data-state="locked"]) {
+    color: var(--color-blue);
+    background-color: var(--bg-blue);
+    border-color: color-mix(in srgb, var(--color-blue) 40%, var(--grey-300));
+  }
+
+  .trophy-badge[data-tier="6"]:not([data-state="locked"]):not([data-state="current"]) {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--color-blue) 22%, transparent),
+      0 4px 6px -1px color-mix(in srgb, var(--grey-900) 12%, transparent);
+  }
+
+  .trophy-badge[data-tier="7"]:not([data-state="locked"]) {
+    color: var(--color-purple);
+    background-color: var(--bg-purple);
+    border-color: color-mix(in srgb, var(--color-purple) 45%, var(--grey-300));
+  }
+
+  .trophy-badge[data-tier="7"]:not([data-state="locked"]):not([data-state="current"]) {
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--color-purple) 18%, transparent),
+      0 10px 15px -3px color-mix(in srgb, var(--grey-900) 14%, transparent);
+  }
+
+  .trophy-badge[data-tier="8"]:not([data-state="locked"]) {
+    color: var(--color-red);
+    background-color: var(--bg-red);
+    border-color: color-mix(in srgb, var(--color-red) 45%, var(--grey-300));
+  }
+
+  .trophy-badge[data-tier="8"]:not([data-state="locked"]):not([data-state="current"]) {
+    box-shadow: 0 0 10px color-mix(in srgb, var(--color-red) 40%, transparent);
+  }
+
+  .trophy-badge[data-tier="9"]:not([data-state="locked"]) {
+    color: var(--color-cyan);
+    background-color: var(--bg-teal);
+    border-color: color-mix(in srgb, var(--color-cyan) 45%, var(--grey-300));
+    background-image: linear-gradient(
+      to bottom right,
+      var(--bg-teal),
+      var(--grey-0)
+    );
+  }
+
+  .trophy-badge[data-tier="9"]:not([data-state="locked"]):not([data-state="current"]) {
+    box-shadow: 0 0 12px color-mix(in srgb, var(--color-cyan) 50%, transparent);
+  }
+
+  .trophy-badge[data-tier="10"]:not([data-state="locked"]) {
+    color: var(--indigo);
+    border-color: var(--amber);
+    border-width: 2px;
+    background-image: linear-gradient(
+      to top right,
+      var(--secondary-hex),
+      var(--pink),
+      var(--indigo)
+    );
+  }
+
+  .trophy-badge[data-tier="10"]:not([data-state="locked"]):not([data-state="current"]) {
+    box-shadow: 0 0 15px color-mix(in srgb, var(--purple) 60%, transparent);
+  }
+
+  .trophy-max-chip {
+    background-image: linear-gradient(
+      to right,
+      var(--bg-yellow),
+      var(--bg-orange)
+    );
+    border: 1px solid color-mix(in srgb, var(--warning) 55%, var(--border));
+    color: var(--foreground);
+  }
+
+  /* Learn: Jump back card — tints + progress from theme tokens only */
+  .jump-back-icon-bg--0 {
+    background-color: color-mix(in srgb, var(--chart-5) 15%, transparent);
+  }
+  .jump-back-icon-fg--0 {
+    color: var(--chart-5);
+  }
+  .jump-back-progress-bar--0 {
+    background-color: var(--primary);
+  }
+
+  .jump-back-icon-bg--1 {
+    background-color: color-mix(in srgb, var(--chart-3) 15%, transparent);
+  }
+  .jump-back-icon-fg--1 {
+    color: var(--chart-3);
+  }
+  .jump-back-progress-bar--1 {
+    background-color: var(--success);
+  }
+
+  .jump-back-icon-bg--2 {
+    background-color: color-mix(in srgb, var(--chart-2) 15%, transparent);
+  }
+  .jump-back-icon-fg--2 {
+    color: var(--chart-2);
+  }
+  .jump-back-progress-bar--2 {
+    background-color: var(--chart-2);
+  }
+
+  /* Flashcard review session — card + header accents (theme tokens only) */
+  .flashcard-review-card--again {
+    border-color: var(--error) !important;
+    background-color: color-mix(in srgb, var(--error) 12%, var(--card)) !important;
+  }
+
+  .flashcard-review-card--hard {
+    border-color: var(--warning) !important;
+    background-color: color-mix(in srgb, var(--warning) 14%, var(--card)) !important;
+  }
+
+  .flashcard-review-card--good {
+    border-color: var(--success) !important;
+    background-color: color-mix(in srgb, var(--success) 12%, var(--card)) !important;
+  }
+
+  .flashcard-review-card--easy {
+    border-color: var(--primary) !important;
+    background-color: color-mix(in srgb, var(--primary) 12%, var(--card)) !important;
+  }
+
+  .flashcard-review-header--again {
+    background-color: var(--error);
+    color: var(--destructive-foreground);
+    border-color: color-mix(in srgb, var(--error) 55%, var(--border));
+  }
+
+  .flashcard-review-header--hard {
+    background-color: color-mix(in srgb, var(--warning) 42%, var(--grey-800));
+    color: var(--white);
+    border-color: color-mix(in srgb, var(--warning) 50%, var(--border));
+  }
+
+  .flashcard-review-header--good {
+    background-color: var(--success);
+    color: var(--white);
+    border-color: color-mix(in srgb, var(--success) 45%, var(--border));
+  }
+
+  .flashcard-review-header--easy {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  }
+}
+
+/* TipTap table styles */
+.ProseMirror table {
+  border-collapse: collapse;
+  margin: 0;
+  overflow: hidden;
+  table-layout: fixed;
+  width: 100%;
+}
+
+.ProseMirror td,
+.ProseMirror th {
+  border: 2px solid var(--color-border);
+  box-sizing: border-box;
+  min-width: 1em;
+  padding: 3px 5px;
+  position: relative;
+  vertical-align: top;
+}
+
+.ProseMirror th {
+  background-color: var(--color-muted);
+  font-weight: bold;
+  text-align: left;
+}
+
+.ProseMirror .selectedCell::after {
+  background: color-mix(in srgb, var(--primary) 35%, transparent);
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
+}
+
+.ProseMirror .column-resize-handle {
+  background-color: var(--color-primary);
+  bottom: -2px;
+  pointer-events: none;
+  position: absolute;
+  right: -2px;
+  top: 0;
+  width: 4px;
+}
+
+/* Comment mark: background + underline for commented text; clickable to show Comments tab */
+mark[data-comment="true"],
+.comment-mark {
+  cursor: pointer;
+  color: var(--accent);
+  background: none;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+}
+
+/* TipTap image styles */
+.ProseMirror img {
+  display: block;
+  height: auto;
+  margin: 1.5rem 0;
+  max-width: 100%;
+}
+
+.ProseMirror img.ProseMirror-selectednode {
+  outline: 3px solid var(--color-ring);
+}
+
+/* TipTap mathematics */
+.tiptap-mathematics-render {
+  background: var(--color-muted);
+  border-radius: 4px;
+  cursor: pointer;
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  transition: 0.1s;
+}
+
+.tiptap-mathematics-render:hover {
+  background: var(--color-accent);
+}
+
+.tiptap-mathematics-editor {
+  background: var(--muted);
+  color: var(--foreground);
+  font-family: monospace;
+  padding: 0.2rem 0.5rem;
+}
+/* ========== Tour Mode Global Overrides ========== */
+.tour-active aside { width: 4.5rem !important; }
+.tour-active aside * { transition: none !important; }
+.tour-active button:not(.tour-tooltip-btn):hover,
+.tour-active [role="button"]:not(.tour-tooltip-btn):hover,
+.tour-active a:not(.tour-tooltip-btn):hover { background-color: transparent !important; box-shadow: none !important; transform: none !important; }
+.tour-active .cursor-pointer:not(.tour-tooltip-btn):hover { cursor: default !important; }
+.tour-active .tour-tooltip-btn { pointer-events: auto !important; }
+.tour-active .tour-tooltip-btn:hover { background-color: var(--primary) !important; color: var(--primary-foreground) !important; }
+
+/* Prevent navigation and interaction with main UI during tour */
+.tour-active button:not(.tour-tooltip-btn),
+.tour-active [role="button"]:not(.tour-tooltip-btn),
+.tour-active a:not(.tour-tooltip-btn) { pointer-events: none !important; cursor: default !important; }
+
+/* Allow hamburger menu interaction during tour */
+.tour-active .tour-allow-click { pointer-events: auto !important; cursor: pointer !important; }

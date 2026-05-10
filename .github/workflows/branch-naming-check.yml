@@ -1,0 +1,40 @@
+name: Enforce Branch Naming
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize]
+
+jobs:
+  branch-name-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Validate branch name
+        run: |
+          BRANCH_NAME="${{ github.head_ref }}"
+          echo "Branch: $BRANCH_NAME"
+
+          VALID_REGEX="^(feature|fix|refactor|chore|hotfix)\/[a-z0-9\-]+$"
+
+          if [[ ! "$BRANCH_NAME" =~ $VALID_REGEX ]]; then
+            echo "❌ Invalid branch name: $BRANCH_NAME"
+            echo ""
+            echo "✅ Allowed formats:"
+            echo "  feature/<name>   → New features"
+            echo "  fix/<name>       → Bug fixes"
+            echo "  refactor/<name>  → Code improvements (no behavior change)"
+            echo "  chore/<name>     → Maintenance / config"
+            echo "  hotfix/<name>    → Urgent production fixes"
+            echo ""
+            echo "📌 Rules:"
+            echo "  - Use lowercase letters"
+            echo "  - Use hyphens (-) instead of spaces"
+            echo ""
+            echo "💡 Examples:"
+            echo "  feature/login-api"
+            echo "  fix/auth-error"
+            echo "  refactor/search-logic"
+            echo "  chore/update-eslint"
+            echo "  hotfix/payment-crash"
+            exit 1
+          fi
